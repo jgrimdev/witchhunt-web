@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import LanguagePicker from '../components/LanguagePicker.astro';
 const { title, description, lang } = Astro.props;
 ---
 <!DOCTYPE html>
@@ -30,6 +31,7 @@ const { title, description, lang } = Astro.props;
   <link rel="icon" href="/img/logo_dark.png" type="image/x-icon" />
 
   <style is:global>
+    /* Odpočet - efekty */
     #countdown-timer span {
       opacity: 0;
       transition: opacity 0.5s ease-in-out;
@@ -37,10 +39,24 @@ const { title, description, lang } = Astro.props;
     #countdown-timer.loaded span {
       opacity: 1;
     }
+
+    /* Odsazení pro patičku, aby texty nebyly nalepené na sobě */
+    .social-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+    
+    .social-links span {
+      color: #555;
+    }
   </style>
 </head>
 <body>
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-59S4W694" height="0" width="0" style="display: none; visibility: hidden"></iframe></noscript>
+
   <slot />
 
   <footer>
@@ -53,6 +69,8 @@ const { title, description, lang } = Astro.props;
         <a href="https://www.tiktok.com/@bardmistr_games" target="_blank">TikTok</a>
         <span>·</span>
         <a href="https://www.youtube.com/@bardmistrgames" target="_blank">YouTube</a>
+        <span>·</span>
+        <LanguagePicker />
       </div>
       <p>© 2025 Bardmistr Games – všichni vinni, všichni shoří.</p>
     </div>

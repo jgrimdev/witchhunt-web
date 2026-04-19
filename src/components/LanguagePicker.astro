@@ -1,0 +1,25 @@
+---
+const { pathname } = Astro.url;
+const isCzech = pathname.startsWith('/cs');
+const targetUrl = isCzech 
+  ? pathname.replace('/cs', '/en') 
+  : pathname.replace('/en', '/cs');
+
+const label = isCzech ? "English version" : "Česká verze";
+---
+<a href={targetUrl} class="footer-lang-link">
+  {label}
+</a>
+
+<style>
+  .footer-lang-link {
+    color: #aaa; /* Stejná barva jako zbytek patičky */
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.3s ease;
+  }
+  .footer-lang-link:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+</style>
