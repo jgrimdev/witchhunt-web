@@ -1,0 +1,601 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+---
+
+<MainLayout 
+  title="Rules – Witch Hunt" 
+  description="Detailed and interactive rules for the card game Witch Hunt. Learn how to become the most influential inquisitor." 
+  lang="en"
+>
+  <style>
+    /* CSS specific to rules page */
+    .container-rules {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .rules-section {
+      padding: 4rem 0;
+    }
+
+    .intro {
+      text-align: center;
+      padding: 4rem 1rem;
+      background-color: var(--color-background);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .intro p {
+      font-size: 1.1rem;
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    /* Navigation */
+    .rules-nav {
+      display: none;
+    }
+
+    .mobile-nav-toggle {
+      display: block;
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 1001;
+      background: var(--color-dark);
+      color: var(--color-primary);
+      border: 2px solid var(--color-border);
+      border-radius: var(--border-radius);
+      width: 45px;
+      height: 45px;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .mobile-nav-menu {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 280px;
+      height: 100%;
+      z-index: 1002;
+      background-color: #2a2a2a;
+      border-left: 1px solid var(--color-border);
+      transform: translateX(100%);
+      transition: transform 0.3s ease-in-out;
+      overflow-y: auto;
+      padding: 1.5rem;
+    }
+
+    .mobile-nav-menu.nav-open {
+      transform: translateX(0);
+    }
+
+    .mobile-nav-close {
+      display: block;
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      color: var(--color-text);
+      font-size: 2rem;
+      cursor: pointer;
+    }
+
+    .nav-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+    }
+    .nav-overlay.nav-open {
+      display: block;
+    }
+
+    @media (min-width: 1200px) {
+      .mobile-nav-toggle { display: none; }
+      .rules-nav {
+        display: block;
+        position: fixed;
+        left: max(2rem, calc(50% - 400px - 220px - 4rem));
+        top: 150px;
+        width: 220px;
+        height: fit-content;
+        padding: 1.5rem;
+        background-color: #2a2a2a;
+        border-radius: var(--border-radius);
+        border: 1px solid var(--color-border);
+      }
+    }
+
+    .rules-nav h3, .mobile-nav-menu h3 {
+      margin-top: 0;
+      margin-bottom: 1rem;
+      font-size: 1.4rem;
+      color: var(--color-primary);
+    }
+    .rules-nav ul, .mobile-nav-menu ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .rules-nav li a, .mobile-nav-menu li a {
+      display: block;
+      padding: 0.5rem 1rem;
+      color: var(--color-text);
+      border-left: 3px solid transparent;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    .rules-nav li a:hover, .mobile-nav-menu li a:hover {
+      color: var(--color-highlight);
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+    .rules-nav li a.active, .mobile-nav-menu li a.active {
+      color: var(--color-primary);
+      font-weight: bold;
+      border-left-color: var(--color-primary);
+    }
+
+    .rule-highlight {
+      background-color: rgba(228, 125, 58, 0.1);
+      border: 1px solid var(--color-primary);
+      border-left-width: 5px;
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      border-radius: var(--border-radius);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .rule-highlight::before {
+      content: "✋";
+      font-size: 1.5rem;
+    }
+
+    .bonfire-infographic {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 3rem;
+      padding: 1rem;
+      background-color: var(--color-dark);
+      border-radius: var(--border-radius);
+      flex-wrap: wrap;
+    }
+    .bonfire-infographic .icon { font-size: 2rem; color: var(--color-text); }
+    .bonfire-infographic .icon-fire { font-size: 2.5rem; color: var(--color-primary); }
+    .bonfire-infographic .reward { font-size: 1.5rem; font-weight: bold; color: var(--color-highlight); }
+
+    .tokens-final-layout {
+      text-align: center;
+      margin-top: 3rem;
+    }
+    .tokens-final-layout img {
+      max-width: 120px;
+      display: inline-block;
+      margin: 0 1rem;
+    }
+    .tokens-final-layout p {
+      font-size: 0.9rem;
+      text-align: center;
+      margin-top: 0.5rem;
+      color: var(--color-dark-text);
+    }
+
+    .faq-container { margin-top: 2rem; }
+    .faq-item {
+      border: 1px solid var(--color-border);
+      border-radius: var(--border-radius);
+      margin-bottom: 1rem;
+      background-color: var(--color-dark);
+    }
+    .faq-question {
+      padding: 1rem 1.5rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .faq-question h4 {
+      margin: 0;
+      color: var(--color-text);
+      text-align: left;
+    }
+    .faq-toggle {
+      font-size: 1.5rem;
+      transition: transform 0.3s ease;
+    }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease-out, padding 0.4s ease;
+      padding: 0 1.5rem;
+      text-align: left;
+    }
+    .faq-item.active .faq-answer {
+      max-height: 300px;
+      padding: 0 1.5rem 1rem 1.5rem;
+    }
+    .faq-item.active .faq-toggle { transform: rotate(45deg); }
+
+    .rules-back-btn {
+      display: block;
+      width: fit-content;
+      margin: 3rem auto;
+    }
+  </style>
+
+  <button class="mobile-nav-toggle" aria-label="Open navigation">☰</button>
+  <div class="nav-overlay"></div>
+
+  <aside class="mobile-nav-menu">
+    <button class="mobile-nav-close" aria-label="Close navigation">&times;</button>
+    <h3>Navigation</h3>
+    <ul>
+      <li><a href="#goal">Goal of the Game</a></li>
+      <li><a href="#setup">Game Setup</a></li>
+      <li><a href="#gameplay">Gameplay</a></li>
+      <li><a href="#cards">Cards in the Game</a></li>
+      <li><a href="#pyre">The Pyre</a></li>
+      <li><a href="#end">End of the Game</a></li>
+      <li><a href="#variants">Game Variants</a></li>
+      <li><a href="#glossary">Glossary</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a href="/en" class="cta-button" style="margin-top: 2rem; width: 100%; text-align: center;">Back to Website</a>
+  </aside>
+
+  <aside class="rules-nav">
+    <h3>Navigation</h3>
+    <ul>
+      <li><a href="#goal" class="active">Goal of the Game</a></li>
+      <li><a href="#setup">Game Setup</a></li>
+      <li><a href="#gameplay">Gameplay</a></li>
+      <li><a href="#cards">Cards in the Game</a></li>
+      <li><a href="#pyre">The Pyre</a></li>
+      <li><a href="#end">End of the Game</a></li>
+      <li><a href="#variants">Game Variants</a></li>
+      <li><a href="#glossary">Glossary</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a href="/en" class="cta-button" style="margin-top: 2rem; display: block; text-align: center; padding: 0.5rem;">Back to Website</a>
+  </aside>
+
+  <header class="intro">
+    <div class="container-rules">
+      <h1>Game Rules</h1>
+      <p>
+        Experience a hysterical drama where you'll have the perfect opportunity 
+        to disillusion all your friends. In the Middle Ages, inquisitors had quotas 
+        for how many "witches" they had to burn. In our game, there are no real 
+        witches either, but it's up to you to find and convict them for the sake 
+        of your own political influence!
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <section id="goal" class="rules-section">
+      <div class="container-rules">
+        <h2>Goal of the Game</h2>
+        <p>
+          Become the most influential inquisitor in the city. You achieve this by 
+          being the first to collect the required number of influence points and 
+          holding onto them for one full round until the beginning of your next turn. 
+          You gain influence by building your City Council from Citizen cards and 
+          burning alleged witches at the Pyre.
+        </p>
+      </div>
+    </section>
+
+    <section id="setup" class="rules-section alternate-background-light">
+      <div class="container-rules">
+        <h2 class="dark-text">Game Setup</h2>
+        <ul class="flame-list dark-text">
+          <li>Place the Pyre token in the middle of the table.</li>
+          <li>Shuffle all playing cards to form a draw deck. Place it face down next to the Pyre.</li>
+          <li>Deal 6 cards and 1 Dominance token to each player.</li>
+          <li>Determine the starting player. Play proceeds clockwise.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="gameplay" class="rules-section">
+      <div class="container-rules">
+        <h2>Gameplay</h2>
+        <p>
+          Players take turns. On your turn, you must perform
+          <strong>two actions</strong>. You can choose two different actions, or 
+          perform the same action twice. After completing two actions, your turn 
+          ends, and the next player goes.
+        </p>
+        <div class="rule-highlight">
+          <p style="margin-bottom: 0;">
+            <strong>ATTENTION:</strong> You can have a maximum of 7 cards in your hand. 
+            If you already have 7 cards, you cannot draw another card as an action.
+          </p>
+        </div>
+        <h3 style="text-align: center; margin-top: 2rem">Possible Actions</h3>
+        <ul class="flame-list">
+          <li><strong>Draw a card:</strong> Take the top card from the draw deck.</li>
+          <li><strong>Play a Citizen:</strong> Place a Citizen card from your hand into your <em>City Council</em>. Its abilities activate immediately.</li>
+          <li><strong>Accuse a Citizen:</strong> Choose any Citizen (yours or an opponent's) and roll the die. The accusation is successful if the die value is <strong>equal to or higher</strong> than the Citizen's defense.</li>
+          <li><strong>Exonerate a Citizen:</strong> Choose a Citizen on the Pyre and roll the die. Exoneration is successful if the die value is <strong>higher</strong> than their defense.</li>
+          <li><strong>Play an Action card:</strong> Play a card labeled "Action" and follow its instructions.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="cards" class="rules-section alternate-background-light">
+      <div class="container-rules">
+        <h2 class="dark-text">Cards in the Game</h2>
+
+        <div class="two-column-layout">
+          <div class="column-text">
+            <h3 class="dark-text" style="text-align: left; margin-top: 0;">Citizen</h3>
+            <p class="dark-text">
+              The basic card of the game. Its influence value represents both victory 
+              points and defense. A Citizen's abilities are only active while they are 
+              played in the City Council.
+            </p>
+          </div>
+          <div class="column-image" style="flex: 0 0 180px;">
+            <img src="/img_rules/obcan.png" alt="Citizen card example" style="border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);" />
+          </div>
+        </div>
+
+        <div class="two-column-layout image-first">
+          <div class="column-image" style="flex: 0 0 180px;">
+            <img src="/img_rules/akce.png" alt="Action card example" style="border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);" />
+          </div>
+          <div class="column-text">
+            <h3 class="dark-text" style="text-align: left; margin-top: 0;">Action</h3>
+            <p class="dark-text">
+              Cards that require one (or sometimes both) of your actions during your 
+              turn to play.
+            </p>
+          </div>
+        </div>
+
+        <div class="two-column-layout">
+          <div class="column-text">
+            <h3 class="dark-text" style="text-align: left; margin-top: 0;">Reaction</h3>
+            <p class="dark-text">
+              Special cards that do not cost an action and can be played at any time 
+              (even outside your turn) if the condition stated on the card is met. 
+              Only one reaction can be played per event.
+            </p>
+          </div>
+          <div class="column-image" style="flex: 0 0 180px;">
+            <img src="/img_rules/reakce.png" alt="Reaction card example" style="border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pyre" class="rules-section">
+      <div class="container-rules">
+        <h2>The Pyre</h2>
+        <div class="two-column-layout">
+          <div class="column-text">
+            <p>
+              The Pyre is where accused citizens are discarded. As soon as the 
+              <strong>third citizen</strong> is placed on the Pyre, it instantly 
+              ignites (it can also be ignited by certain Action cards).
+            </p>
+            <p>
+              The player who caused the ignition takes the 
+              <strong>last added card</strong> from the Pyre. This card grants them 
+              <strong>3 permanent influence points</strong> which cannot be lost. 
+              The remaining cards on the Pyre are discarded.
+            </p>
+          </div>
+          <div class="column-image" style="flex: 0 0 180px;">
+            <img src="/img_rules/hranice.png" alt="The Pyre illustration" style="border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);" />
+          </div>
+        </div>
+        <div class="bonfire-infographic">
+          <span class="icon">👤</span>
+          <span class="icon">👤</span>
+          <span class="icon">👤</span>
+          <span class="icon">➡️</span>
+          <span class="icon icon-fire">🔥</span>
+          <span class="icon">➡️</span>
+          <span class="reward">+3 Points</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="end" class="rules-section alternate-background-light">
+      <div class="container-rules">
+        <h2 class="dark-text">End of the Game and Victory</h2>
+        <p class="dark-text">
+          The game ends when a player meets the victory conditions at the beginning 
+          of their turn.
+        </p>
+
+        <h3 class="dark-text" style="text-align: left;">Points Required to Win:</h3>
+        <ul class="flame-list dark-text">
+          <li><strong>2 players:</strong> 13 points</li>
+          <li><strong>3-4 players:</strong> 11 points</li>
+          <li><strong>5 players:</strong> 9 points</li>
+          <li><strong>6 players:</strong> 7 points</li>
+        </ul>
+
+        <h3 class="dark-text" style="text-align: left;">Path to Victory:</h3>
+        <ul class="flame-list dark-text">
+          <li><strong>Collect points</strong> and at the end of your turn, flip your Dominance token to its active side.</li>
+          <li><strong>Survive the round:</strong> You must keep your points until it is your turn again. If your points drop below the winning threshold, you must flip the token back to its inactive side.</li>
+          <li><strong>Win:</strong> If you have a flipped token and still have enough points at the beginning of your turn, you win!</li>
+        </ul>
+
+        <div class="tokens-final-layout">
+          <img src="/img_rules/vliv_active.png" alt="Active Dominance Token" />
+          <img src="/img_rules/vliv_non_active.png" alt="Inactive Dominance Token" />
+          <p>
+            <strong>Dominance Token</strong><br />(Active and Inactive side)
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="variants" class="rules-section">
+      <div class="container-rules">
+        <h2>Game Variants</h2>
+        <ul class="flame-list">
+          <li><strong>Quick game:</strong> Lower the required number of victory points by 1 to 2.</li>
+          <li><strong>Long game:</strong> Increase the required number of victory points by 1 to 2.</li>
+          <li><strong>Tutorial:</strong> For your first game, lower the required points to 5.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="glossary" class="rules-section alternate-background-light">
+      <div class="container-rules">
+        <h2 class="dark-text">Glossary</h2>
+        <p class="dark-text"><strong>City Council:</strong> The area in front of a player where they play Citizen cards.</p>
+        <p class="dark-text"><strong>Becoming a Citizen:</strong> Any situation where a Citizen card enters a player's City Council (played from hand, exonerated from the Pyre, etc.).</p>
+        <p class="dark-text"><strong>Entering the Game:</strong> A card is played from hand and its ability activates only once.</p>
+        <p class="dark-text"><strong>In Play:</strong> A card is played in any player's City Council. Cards on the Pyre or in hand do not count as "in play".</p>
+        <p class="dark-text"><strong>Going to the Pyre:</strong> Moving a Citizen card to the Pyre as a result of a successful accusation.</p>
+        <p class="dark-text"><strong>Igniting the Pyre:</strong> A situation where the conditions for removing cards from the Pyre are met (adding a third citizen or playing an action card).</p>
+        <p class="dark-text"><strong>Permanent Influence Points:</strong> Points gained for igniting the Pyre. They cannot be lost in any way.</p>
+        <p class="dark-text"><strong>Influence / Defense:</strong> The point value on a Citizen card that determines both victory points and the difficulty of the die roll.</p>
+        <p class="dark-text"><strong>All Players:</strong> Includes all players in the game, including the one currently taking their turn.</p>
+        <p class="dark-text"><strong>Discard a Card:</strong> Move a card from hand or from play to the discard pile.</p>
+      </div>
+    </section>
+
+    <section id="faq" class="rules-section">
+      <div class="container-rules">
+        <h2>Frequently Asked Questions (FAQ)</h2>
+        <div class="faq-container">
+          <div class="faq-item">
+            <div class="faq-question">
+              <h4>What if two players want to play a reaction to the same event?</h4>
+              <span class="faq-toggle">+</span>
+            </div>
+            <div class="faq-answer"><p>The player whose turn is next has priority. Once their reaction is played, it is no longer possible to react to the original event.</p></div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">
+              <h4>Do the abilities of citizens on the Pyre work?</h4>
+              <span class="faq-toggle">+</span>
+            </div>
+            <div class="faq-answer"><p>No. Citizen abilities are only active when they are played in the City Council.</p></div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">
+              <h4>What does it mean when a card says "accuse/exonerate without rolling the die"?</h4>
+              <span class="faq-toggle">+</span>
+            </div>
+            <div class="faq-answer"><p>It means an automatic success. You perform the accuse or exonerate action, but you don't roll the die.</p></div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">
+              <h4>Can I play a reaction to another reaction?</h4>
+              <span class="faq-toggle">+</span>
+            </div>
+            <div class="faq-answer"><p>No. Only one reaction card can be played per event (die roll, playing an action).</p></div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">
+              <h4>What if I forget to flip the Dominance token at the end of my turn?</h4>
+              <span class="faq-toggle">+</span>
+            </div>
+            <div class="faq-answer"><p>Tough luck. You didn't meet the victory conditions. You have to wait for the next opportunity and hope your opponents don't lower your points by then.</p></div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">
+              <h4>Can I move cards in my City Council?</h4>
+              <span class="faq-toggle">+</span>
+            </div>
+            <div class="faq-answer"><p>No. Once a card is played, its position is final.</p></div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">
+              <h4>Can the Pyre be ignited without citizens?</h4>
+              <span class="faq-toggle">+</span>
+            </div>
+            <div class="faq-answer"><p>No. Fuel is required to ignite the Pyre. There must be at least one citizen on it.</p></div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">
+              <h4>What happens if I have more than 7 cards during the game?</h4>
+              <span class="faq-toggle">+</span>
+            </div>
+            <div class="faq-answer"><p>If you have more than 7 cards and someone points it out, they can randomly discard one of your cards.</p></div>
+          </div>
+        </div>
+        
+        <a href="/en" class="cta-button rules-back-btn">Back to main page</a>
+      </div>
+    </section>
+  </main>
+
+  <script is:inline>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Interactive FAQ
+      const faqItems = document.querySelectorAll(".faq-item");
+      faqItems.forEach((item) => {
+        const question = item.querySelector(".faq-question");
+        question.addEventListener("click", () => {
+          item.classList.toggle("active");
+        });
+      });
+
+      // Scroll tracking for active nav link
+      const sections = document.querySelectorAll(".rules-section");
+      const desktopNavLinks = document.querySelectorAll(".rules-nav a:not(.cta-button)");
+      const mobileNavLinks = document.querySelectorAll(".mobile-nav-menu a:not(.cta-button)");
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = entry.target.id;
+              desktopNavLinks.forEach((link) => {
+                link.classList.toggle("active", link.getAttribute("href").substring(1) === id);
+              });
+              mobileNavLinks.forEach((link) => {
+                link.classList.toggle("active", link.getAttribute("href").substring(1) === id);
+              });
+            }
+          });
+        },
+        { rootMargin: "-40% 0px -60% 0px" }
+      );
+
+      sections.forEach((section) => { observer.observe(section); });
+
+      // Mobile Navigation
+      const mobileNavToggle = document.querySelector(".mobile-nav-toggle");
+      const mobileNavClose = document.querySelector(".mobile-nav-close");
+      const mobileNavMenu = document.querySelector(".mobile-nav-menu");
+      const navOverlay = document.querySelector(".nav-overlay");
+
+      function openNav() {
+        mobileNavMenu.classList.add("nav-open");
+        navOverlay.classList.add("nav-open");
+      }
+
+      function closeNav() {
+        mobileNavMenu.classList.remove("nav-open");
+        navOverlay.classList.remove("nav-open");
+      }
+
+      if(mobileNavToggle) mobileNavToggle.addEventListener("click", openNav);
+      if(mobileNavClose) mobileNavClose.addEventListener("click", closeNav);
+      if(navOverlay) navOverlay.addEventListener("click", closeNav);
+      mobileNavLinks.forEach((link) => { link.addEventListener("click", closeNav); });
+    });
+  </script>
+</MainLayout>

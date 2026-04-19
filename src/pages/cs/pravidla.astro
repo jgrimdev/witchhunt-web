@@ -1,0 +1,608 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+---
+
+<MainLayout 
+  title="Pravidla hry – Hon na čarodějnice" 
+  description="Detailní a interaktivní pravidla pro karetní hru Hon na čarodějnice. Naučte se, jak se stát nejvlivnějším inkvizitorem." 
+  lang="cs"
+>
+  <style>
+    /* CSS specifické pouze pro pravidla (Astro je automaticky omezí jen na tuto stránku) */
+    .container-rules {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .rules-section {
+      padding: 4rem 0;
+    }
+
+    .intro {
+      text-align: center;
+      padding: 4rem 1rem;
+      background-color: var(--color-background);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .intro p {
+      font-size: 1.1rem;
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    /* Navigace */
+    .rules-nav {
+      display: none;
+    }
+
+    .mobile-nav-toggle {
+      display: block;
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 1001;
+      background: var(--color-dark);
+      color: var(--color-primary);
+      border: 2px solid var(--color-border);
+      border-radius: var(--border-radius);
+      width: 45px;
+      height: 45px;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .mobile-nav-menu {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 280px;
+      height: 100%;
+      z-index: 1002;
+      background-color: #2a2a2a;
+      border-left: 1px solid var(--color-border);
+      transform: translateX(100%);
+      transition: transform 0.3s ease-in-out;
+      overflow-y: auto;
+      padding: 1.5rem;
+    }
+
+    .mobile-nav-menu.nav-open {
+      transform: translateX(0);
+    }
+
+    .mobile-nav-close {
+      display: block;
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      color: var(--color-text);
+      font-size: 2rem;
+      cursor: pointer;
+    }
+
+    .nav-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+    }
+    .nav-overlay.nav-open {
+      display: block;
+    }
+
+    @media (min-width: 1200px) {
+      .mobile-nav-toggle { display: none; }
+      .rules-nav {
+        display: block;
+        position: fixed;
+        left: max(2rem, calc(50% - 400px - 220px - 4rem));
+        top: 150px;
+        width: 220px;
+        height: fit-content;
+        padding: 1.5rem;
+        background-color: #2a2a2a;
+        border-radius: var(--border-radius);
+        border: 1px solid var(--color-border);
+      }
+    }
+
+    .rules-nav h3, .mobile-nav-menu h3 {
+      margin-top: 0;
+      margin-bottom: 1rem;
+      font-size: 1.4rem;
+      color: var(--color-primary);
+    }
+    .rules-nav ul, .mobile-nav-menu ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .rules-nav li a, .mobile-nav-menu li a {
+      display: block;
+      padding: 0.5rem 1rem;
+      color: var(--color-text);
+      border-left: 3px solid transparent;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    .rules-nav li a:hover, .mobile-nav-menu li a:hover {
+      color: var(--color-highlight);
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+    .rules-nav li a.active, .mobile-nav-menu li a.active {
+      color: var(--color-primary);
+      font-weight: bold;
+      border-left-color: var(--color-primary);
+    }
+
+    .rule-highlight {
+      background-color: rgba(228, 125, 58, 0.1);
+      border: 1px solid var(--color-primary);
+      border-left-width: 5px;
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      border-radius: var(--border-radius);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .rule-highlight::before {
+      content: "✋";
+      font-size: 1.5rem;
+    }
+
+    .bonfire-infographic {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 3rem;
+      padding: 1rem;
+      background-color: var(--color-dark);
+      border-radius: var(--border-radius);
+      flex-wrap: wrap;
+    }
+    .bonfire-infographic .icon { font-size: 2rem; color: var(--color-text); }
+    .bonfire-infographic .icon-fire { font-size: 2.5rem; color: var(--color-primary); }
+    .bonfire-infographic .reward { font-size: 1.5rem; font-weight: bold; color: var(--color-highlight); }
+
+    .tokens-final-layout {
+      text-align: center;
+      margin-top: 3rem;
+    }
+    .tokens-final-layout img {
+      max-width: 120px;
+      display: inline-block;
+      margin: 0 1rem;
+    }
+    .tokens-final-layout p {
+      font-size: 0.9rem;
+      text-align: center;
+      margin-top: 0.5rem;
+      color: var(--color-dark-text);
+    }
+
+    .faq-container { margin-top: 2rem; }
+    .faq-item {
+      border: 1px solid var(--color-border);
+      border-radius: var(--border-radius);
+      margin-bottom: 1rem;
+      background-color: var(--color-dark);
+    }
+    .faq-question {
+      padding: 1rem 1.5rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .faq-question h4 {
+      margin: 0;
+      color: var(--color-text);
+      text-align: left;
+    }
+    .faq-toggle {
+      font-size: 1.5rem;
+      transition: transform 0.3s ease;
+    }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease-out, padding 0.4s ease;
+      padding: 0 1.5rem;
+      text-align: left;
+    }
+    .faq-item.active .faq-answer {
+      max-height: 300px;
+      padding: 0 1.5rem 1rem 1.5rem;
+    }
+    .faq-item.active .faq-toggle { transform: rotate(45deg); }
+
+    .rules-back-btn {
+      display: block;
+      width: fit-content;
+      margin: 3rem auto;
+    }
+    .rules-h4 {
+      font-size: 1.2rem;
+      color: var(--color-highlight);
+      text-align: left;
+      margin-bottom: 1rem;
+      font-family: var(--font-heading);
+    }
+  </style>
+
+  <button class="mobile-nav-toggle" aria-label="Otevřít navigaci">☰</button>
+  <div class="nav-overlay"></div>
+
+  <aside class="mobile-nav-menu">
+    <button class="mobile-nav-close" aria-label="Zavřít navigaci">&times;</button>
+    <h3>Navigace</h3>
+    <ul>
+      <li><a href="#cil">Cíl hry</a></li>
+      <li><a href="#priprava">Příprava hry</a></li>
+      <li><a href="#prubeh">Průběh hry</a></li>
+      <li><a href="#karty">Karty ve hře</a></li>
+      <li><a href="#hranice">Hranice</a></li>
+      <li><a href="#konec">Konec hry</a></li>
+      <li><a href="#varianty">Herní varianty</a></li>
+      <li><a href="#slovnicek">Slovníček</a></li>
+      <li><a href="#faq">Časté dotazy</a></li>
+    </ul>
+    <a href="/cs" class="cta-button" style="margin-top: 2rem; width: 100%; text-align: center;">Zpět na web</a>
+  </aside>
+
+  <aside class="rules-nav">
+    <h3>Navigace</h3>
+    <ul>
+      <li><a href="#cil" class="active">Cíl hry</a></li>
+      <li><a href="#priprava">Příprava hry</a></li>
+      <li><a href="#prubeh">Průběh hry</a></li>
+      <li><a href="#karty">Karty ve hře</a></li>
+      <li><a href="#hranice">Hranice</a></li>
+      <li><a href="#konec">Konec hry</a></li>
+      <li><a href="#varianty">Herní varianty</a></li>
+      <li><a href="#slovnicek">Slovníček</a></li>
+      <li><a href="#faq">Časté dotazy</a></li>
+    </ul>
+    <a href="/cs" class="cta-button" style="margin-top: 2rem; display: block; text-align: center; padding: 0.5rem;">Zpět na web</a>
+  </aside>
+
+  <header class="intro">
+    <div class="container-rules">
+      <h1>Pravidla Hry</h1>
+      <p>
+        Prožijte hysterické drama, ve kterém budete mít skvělou příležitost
+        rozčarovat všechny své kamarády. Ve středověku měli inkvizitoři kvóty
+        na to, kolik mají upálit "čarodějnic". V naší hře žádné skutečné
+        čarodějnice také nejsou, ale je na vás, abyste je v zájmu vlastního
+        politického vlivu našli a usvědčili!
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <section id="cil" class="rules-section">
+      <div class="container-rules">
+        <h2>Cíl hry</h2>
+        <p>
+          Staňte se nejvlivnějším inkvizitorem ve městě. Toho dosáhnete tak,
+          že jako první nasbíráte požadovaný počet bodů vlivu a udržíte si je
+          po celé jedno kolo až do začátku vašeho dalšího tahu. Vliv získáváte
+          budováním své městské rady z karet občanů a upalováním domnělých
+          čarodějnic.
+        </p>
+      </div>
+    </section>
+
+    <section id="priprava" class="rules-section alternate-background-light">
+      <div class="container-rules">
+        <h2 class="dark-text">Příprava hry</h2>
+        <ul class="flame-list dark-text">
+          <li>Položte žeton hranice doprostřed stolu.</li>
+          <li>Zamíchejte všechny herní karty a vytvořte dobírací balíček. Položte ho lícem dolů vedle hranice.</li>
+          <li>Každému hráči rozdejte 6 karet a 1 žeton převahy.</li>
+          <li>Určete začínajícího hráče. Hra pokračuje po směru hodinových ručiček.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="prubeh" class="rules-section">
+      <div class="container-rules">
+        <h2>Průběh hry</h2>
+        <p>
+          Hráči se střídají v tazích. Ve svém tahu musíte provést
+          <strong>dvě akce</strong>. Můžete si vybrat dvě různé akce, nebo
+          jednu akci provést dvakrát. Po odehrání dvou akcí váš tah končí a
+          hraje další hráč.
+        </p>
+        <div class="rule-highlight">
+          <p style="margin-bottom: 0;">
+            <strong>POZOR:</strong> V ruce smíte mít maximálně 7 karet. Pokud
+            již máte 7 karet, nemůžete si jako akci líznout další.
+          </p>
+        </div>
+        <h3 style="text-align: center; margin-top: 2rem">Možné akce</h3>
+        <ul class="flame-list">
+          <li><strong>Líznutí karty:</strong> Vezměte si vrchní kartu z dobíracího balíčku.</li>
+          <li><strong>Vyložení občana:</strong> Položte kartu občana z ruky do své <em>městské rady</em>. Jeho případné schopnosti se okamžitě aktivují.</li>
+          <li><strong>Obvinění občana:</strong> Vyberte libovolného občana (svého nebo cizího) a hoďte kostkou. Obvinění je úspěšné, pokud je hodnota na kostce <strong>rovna nebo vyšší</strong> než obrana občana.</li>
+          <li><strong>Očištění občana:</strong> Vyberte občana na hranici a hoďte kostkou. Očištění je úspěšné, pokud je hodnota na kostce <strong>vyšší</strong> než jeho obrana.</li>
+          <li><strong>Zahrání karty Akce:</strong> Zahrajte kartu s označením "Akce" a proveďte to, co je na ní napsáno.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="karty" class="rules-section alternate-background-light">
+      <div class="container-rules">
+        <h2 class="dark-text">Karty ve hře</h2>
+
+        <div class="two-column-layout">
+          <div class="column-text">
+            <h3 class="dark-text" style="text-align: left; margin-top: 0;">Občan</h3>
+            <p class="dark-text">
+              Základní karta hry. Její hodnota vlivu představuje vítězné body
+              i obranu. Schopnosti občana jsou aktivní pouze, pokud je vyložen
+              v městské radě.
+            </p>
+          </div>
+          <div class="column-image" style="flex: 0 0 180px;">
+            <img src="/img_rules/obcan.png" alt="Ukázka karty Občana" style="border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);" />
+          </div>
+        </div>
+
+        <div class="two-column-layout image-first">
+          <div class="column-image" style="flex: 0 0 180px;">
+            <img src="/img_rules/akce.png" alt="Ukázka karty Akce" style="border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);" />
+          </div>
+          <div class="column-text">
+            <h3 class="dark-text" style="text-align: left; margin-top: 0;">Akce</h3>
+            <p class="dark-text">
+              Karty, které pro své zahrání vyžadují jednu (nebo někdy obě) z
+              vašich akcí v tahu.
+            </p>
+          </div>
+        </div>
+
+        <div class="two-column-layout">
+          <div class="column-text">
+            <h3 class="dark-text" style="text-align: left; margin-top: 0;">Reakce</h3>
+            <p class="dark-text">
+              Speciální karty, které nestojí akci a lze je zahrát kdykoliv (i
+              mimo váš tah), pokud je splněna podmínka uvedená na kartě. Na
+              jednu událost může být zahrána pouze jedna reakce.
+            </p>
+          </div>
+          <div class="column-image" style="flex: 0 0 180px;">
+            <img src="/img_rules/reakce.png" alt="Ukázka karty Reakce" style="border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="hranice" class="rules-section">
+      <div class="container-rules">
+        <h2>Hranice</h2>
+        <div class="two-column-layout">
+          <div class="column-text">
+            <p>
+              Hranice je místo, kam se odkládají obvinění občané. Jakmile je
+              na hranici umístěn <strong>třetí občan</strong>, hranice se
+              okamžitě zapaluje (lze ji zapálit i pomocí některých akčních
+              karet).
+            </p>
+            <p>
+              Hráč, který zapálení způsobil, si vezme
+              <strong>poslední přiloženou kartu</strong> z hranice. Tato karta
+              mu přináší <strong>3 trvalé body vlivu</strong> a nelze o ni
+              přijít. Zbytek karet z hranice se odhodí.
+            </p>
+          </div>
+          <div class="column-image" style="flex: 0 0 180px;">
+            <img src="/img_rules/hranice.png" alt="Ilustrace hranice" style="border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);" />
+          </div>
+        </div>
+        <div class="bonfire-infographic">
+          <span class="icon">👤</span>
+          <span class="icon">👤</span>
+          <span class="icon">👤</span>
+          <span class="icon">➡️</span>
+          <span class="icon icon-fire">🔥</span>
+          <span class="icon">➡️</span>
+          <span class="reward">+3 Body</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="konec" class="rules-section alternate-background-light">
+      <div class="container-rules">
+        <h2 class="dark-text">Konec hry a vítězství</h2>
+        <p class="dark-text">
+          Hra končí, když hráč na začátku svého tahu splňuje vítězné podmínky.
+        </p>
+
+        <h3 class="dark-text" style="text-align: left;">Počet bodů pro vítězství:</h3>
+        <ul class="flame-list dark-text">
+          <li><strong>2 hráči:</strong> 13 bodů</li>
+          <li><strong>3-4 hráči:</strong> 11 bodů</li>
+          <li><strong>5 hráčů:</strong> 9 bodů</li>
+          <li><strong>6 hráčů:</strong> 7 bodů</li>
+        </ul>
+
+        <h3 class="dark-text" style="text-align: left;">Postup k vítězství:</h3>
+        <ul class="flame-list dark-text">
+          <li><strong>Nasbírejte body</strong> a na konci tahu otočte svůj žeton převahy na aktivní stranu.</li>
+          <li><strong>Přežijte kolo:</strong> Musíte si udržet body, dokud na vás znovu nepřijde řada. Pokud vám body klesnou pod vítěznou hranici, musíte žeton otočit zpět na neaktivní stranu.</li>
+          <li><strong>Vyhrajte:</strong> Pokud na začátku tahu máte otočený žeton a stále dostatek bodů, vyhráli jste!</li>
+        </ul>
+
+        <div class="tokens-final-layout">
+          <img src="/img_rules/vliv_active.png" alt="Aktivní žeton převahy" />
+          <img src="/img_rules/vliv_non_active.png" alt="Neaktivní žeton převahy" />
+          <p>
+            <strong>Žeton převahy</strong><br />(Aktivní a neaktivní strana)
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="varianty" class="rules-section">
+      <div class="container-rules">
+        <h2>Herní varianty</h2>
+        <ul class="flame-list">
+          <li><strong>Rychlá hra:</strong> Snižte požadovaný počet vítězných bodů o 1 až 2.</li>
+          <li><strong>Dlouhá hra:</strong> Zvyšte požadovaný počet vítězných bodů o 1 až 2.</li>
+          <li><strong>Tutoriál:</strong> Pro první hru si snižte počet vítězných bodů na 5.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="slovnicek" class="rules-section alternate-background-light">
+      <div class="container-rules">
+        <h2 class="dark-text">Slovníček pojmů</h2>
+        <p class="dark-text"><strong>Městská rada:</strong> Oblast před hráčem, kam vykládá karty občanů.</p>
+        <p class="dark-text"><strong>Stát se občanem:</strong> Jakákoliv situace, kdy karta občana vstoupí do městské rady hráče (vyložení z ruky, očištění z hranice atd.).</p>
+        <p class="dark-text"><strong>Vstoupit do hry:</strong> Karta je vyložena z ruky a její schopnost se aktivuje pouze jednou.</p>
+        <p class="dark-text"><strong>Je ve hře:</strong> Karta je vyložena v městské radě kteréhokoliv hráče. Karty na hranici nebo v ruce se nepočítají jako "ve hře".</p>
+        <p class="dark-text"><strong>Jít na hranici:</strong> Přesunutí karty občana k hranici jako výsledek úspěšného obvinění.</p>
+        <p class="dark-text"><strong>Zapálit hranici:</strong> Situace, kdy jsou splněny podmínky pro odstranění karet z hranice (přiložení třetího občana nebo zahrání akční karty).</p>
+        <p class="dark-text"><strong>Trvalé body vlivu:</strong> Body získané za zapálení hranice. Nelze o ně žádným způsobem přijít.</p>
+        <p class="dark-text"><strong>Vliv / Obrana:</strong> Bodová hodnota na kartě občana, která určuje jak počet vítězných bodů, tak obtížnost pro hod kostkou.</p>
+        <p class="dark-text"><strong>Všichni hráči:</strong> Zahrnuje všechny hráče ve hře, včetně toho, kdo je právě na tahu.</p>
+        <p class="dark-text"><strong>Odhodit kartu:</strong> Přesunout kartu z ruky nebo ze hry na odhazovací balíček.</p>
+      </div>
+    </section>
+
+    <section id="faq" class="rules-section">
+      <div class="container-rules">
+        <h2>Časté dotazy (FAQ)</h2>
+        <div class="faq-container">
+          <div class="faq-item">
+            <div class="faq-question">
+              <h4>Co když chtějí dva hráči zahrát reakci na stejnou událost?</h4>
+              <span class="faq-toggle">+</span>
+            </div>
+            <div class="faq-answer"><p>Přednost má hráč, který je nebo bude dříve na tahu. Po zahrání jeho reakce již nelze na původní událost reagovat.</p></div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">
+              <h4>Fungují schopnosti občanů, kteří jsou na hranici?</h4>
+              <span class="faq-toggle">+</span>
+            </div>
+            <div class="faq-answer"><p>Ne. Schopnosti občanů jsou aktivní pouze tehdy, jsou-li vyloženi v městské radě.</p></div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">
+              <h4>Co znamená, když karta říká "obviň/očisti bez hodu kostkou"?</h4>
+              <span class="faq-toggle">+</span>
+            </div>
+            <div class="faq-answer"><p>Znamená to automatický úspěch. Provedete akci obvinění nebo očištění, ale nehážete kostkou.</p></div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">
+              <h4>Můžu zahrát reakci na jinou reakci?</h4>
+              <span class="faq-toggle">+</span>
+            </div>
+            <div class="faq-answer"><p>Ne. Na jednu událost (hod kostkou, zahrání akce) lze zahrát pouze jednu reakční kartu.</p></div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">
+              <h4>Co když zapomenu na konci tahu otočit žeton převahy?</h4>
+              <span class="faq-toggle">+</span>
+            </div>
+            <div class="faq-answer"><p>Máte smůlu. Podmínky pro vítězství jste nesplnil. Musíte si počkat na další příležitost a doufat, že vám do té doby soupeři nesníží body.</p></div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">
+              <h4>Můžu přesouvat karty v mé městské radě?</h4>
+              <span class="faq-toggle">+</span>
+            </div>
+            <div class="faq-answer"><p>Ne. Jakmile je karta jednou vyložena, její pozice je finální.</p></div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">
+              <h4>Dá se hranice zapálit bez občanů?</h4>
+              <span class="faq-toggle">+</span>
+            </div>
+            <div class="faq-answer"><p>Ne. K zapálení hranice je potřeba palivo. Musí na ní být alespoň jeden občan.</p></div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">
+              <h4>Co se stane, když mám v průběhu hry více než 7 karet?</h4>
+              <span class="faq-toggle">+</span>
+            </div>
+            <div class="faq-answer"><p>Pokud máš více než 7 karet a někdo na to upozorní, může ti náhodně jednu kartu zahodit.</p></div>
+          </div>
+        </div>
+        
+        <a href="/cs" class="cta-button rules-back-btn">Zpět na hlavní stránku</a>
+      </div>
+    </section>
+  </main>
+
+  <script is:inline>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Interaktivní FAQ
+      const faqItems = document.querySelectorAll(".faq-item");
+      faqItems.forEach((item) => {
+        const question = item.querySelector(".faq-question");
+        question.addEventListener("click", () => {
+          item.classList.toggle("active");
+        });
+      });
+
+      // Sledování rolování pro aktivní navigační odkaz
+      const sections = document.querySelectorAll(".rules-section");
+      const desktopNavLinks = document.querySelectorAll(".rules-nav a:not(.cta-button)");
+      const mobileNavLinks = document.querySelectorAll(".mobile-nav-menu a:not(.cta-button)");
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = entry.target.id;
+              desktopNavLinks.forEach((link) => {
+                link.classList.toggle("active", link.getAttribute("href").substring(1) === id);
+              });
+              mobileNavLinks.forEach((link) => {
+                link.classList.toggle("active", link.getAttribute("href").substring(1) === id);
+              });
+            }
+          });
+        },
+        { rootMargin: "-40% 0px -60% 0px" }
+      );
+
+      sections.forEach((section) => { observer.observe(section); });
+
+      // Mobilní navigace
+      const mobileNavToggle = document.querySelector(".mobile-nav-toggle");
+      const mobileNavClose = document.querySelector(".mobile-nav-close");
+      const mobileNavMenu = document.querySelector(".mobile-nav-menu");
+      const navOverlay = document.querySelector(".nav-overlay");
+
+      function openNav() {
+        mobileNavMenu.classList.add("nav-open");
+        navOverlay.classList.add("nav-open");
+      }
+
+      function closeNav() {
+        mobileNavMenu.classList.remove("nav-open");
+        navOverlay.classList.remove("nav-open");
+      }
+
+      if(mobileNavToggle) mobileNavToggle.addEventListener("click", openNav);
+      if(mobileNavClose) mobileNavClose.addEventListener("click", closeNav);
+      if(navOverlay) navOverlay.addEventListener("click", closeNav);
+      mobileNavLinks.forEach((link) => { link.addEventListener("click", closeNav); });
+    });
+  </script>
+</MainLayout>

@@ -1,0 +1,24 @@
+{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "honnacarodejnice.cz" }],
+      "destination": "/cs/$1"
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.honnacarodejnice.cz" }],
+      "destination": "/cs/$1"
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "witchhuntgame.com" }],
+      "destination": "/en/$1"
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.witchhuntgame.com" }],
+      "destination": "/en/$1"
+    }
+  ]
+}
