@@ -1,7 +1,7 @@
 /* Základní nastavení a proměnné */
 :root {
   --font-heading: "Gabriela", serif;
-  --font-body: "Arial", sans-serif;
+  --font-body: "Lato", "Arial", sans-serif;
   --color-dark: #222222; /* Used for dark backgrounds, original was #1a1a1a */
   --color-background: #1a1a1a; /* Very dark background */
   --color-text: #e0e0e0; /* Light text for dark backgrounds */
@@ -592,4 +592,51 @@ footer {
   #countdown-timer {
     gap: 1rem;
   }
+}
+
+/* === Lehké animace a interakce === */
+
+/* Jemný hover efekt na karty */
+.why-this-item,
+.faq-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.why-this-item:hover,
+.faq-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+}
+
+.testimonial-card {
+  transition: transform 0.3s ease;
+}
+
+.testimonial-card:hover {
+  transform: translateX(5px);
+}
+
+/* Jemné pulzování ohně (Flame ikony) */
+@keyframes flicker {
+  0% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+  50% { transform: scale(1.1) rotate(2deg); filter: brightness(1.2); }
+  100% { transform: scale(1) rotate(-2deg); filter: brightness(1); }
+}
+
+.flame-list li::before {
+  content: "🔥";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 1rem;
+  display: inline-block;
+  animation: flicker 2.5s infinite alternate ease-in-out;
+}
+
+/* Mírné zvětšení obrázků při najetí myši */
+.column-image img {
+  transition: transform 0.4s ease;
+}
+.column-image img:hover {
+  transform: scale(1.02);
 }
