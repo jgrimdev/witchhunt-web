@@ -1,9 +1,13 @@
 ---
 const { pathname } = Astro.url;
 const isCzech = pathname.startsWith('/cs');
+
+// Protože na Vercelu používáte rewrites přes vercel.json, 
+// změna cesty by vedla na 404 (např. honnacarodejnice.cz/en by nefungovalo).
+// Místo toho odkážeme přímo na správnou doménu.
 const targetUrl = isCzech 
-  ? pathname.replace('/cs', '/en') 
-  : pathname.replace('/en', '/cs');
+  ? "https://witchhuntgame.com" 
+  : "https://honnacarodejnice.cz";
 
 const label = isCzech ? "English version" : "Česká verze";
 ---
