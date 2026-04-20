@@ -1,4 +1,25 @@
 ---
-// Tento soubor se postará o přesměrování z "http://localhost:4322/" na "/cs"
+// Tento soubor se postará o přesměrování podle domény na správnou jazykovou mutaci (/cs nebo /en)
 ---
-<meta http-equiv="refresh" content="0;url=/cs/" />
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <title>Přesměrování / Redirecting...</title>
+  <script>
+    // Zjistíme na jaké doméně se uživatel nachází
+    const hostname = window.location.hostname;
+    
+    // Pokud je doména anglická, přesměrujeme na /en/
+    if (hostname.includes('witchhuntgame.com')) {
+      window.location.replace('/en/');
+    } else {
+      // Pro honnacarodejnice.cz, localhost a další fallback použijeme /cs/
+      window.location.replace('/cs/');
+    }
+  </script>
+</head>
+<body>
+  <p>Probíhá přesměrování... / Redirecting...</p>
+</body>
+</html>
