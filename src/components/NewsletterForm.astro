@@ -1,0 +1,109 @@
+---
+interface Props {
+  lang: string;
+  placeholder?: string;
+  buttonText?: string;
+  gdprText?: string;
+  loadingText?: string;
+  successText?: string;
+  alreadySubscribedText?: string;
+  errorText?: string;
+  connectionErrorText?: string;
+  invalidEmailText?: string;
+}
+
+const { 
+  lang, 
+  placeholder = "Tvůj e-mail", 
+  buttonText = "Chci být u toho", 
+  gdprText = "Vaši e-mailovou adresu použijeme pouze pro zasílání novinek o hře Hon na čarodějnice a nebudeme ji sdílet s třetími stranami.",
+  loadingText = "Odesílám...",
+  successText = "Úspěšně přihlášeno!",
+  alreadySubscribedText = "Tento e-mail je již přihlášen.",
+  errorText = "Nastala chyba při odesílání e-mailu.",
+  connectionErrorText = "Nastala chyba s připojením. Zkuste to prosím později.",
+  invalidEmailText = "Prosím zadejte platnou e-mailovou adresu (např. jmeno@domena.cz)."
+} = Astro.props;
+---
+
+<form class="newsletter-form" id={`subscribe-form-${lang}`}>
+  <input type="hidden" name="lang" value={lang} />
+  <input
+    type="email"
+    placeholder={placeholder}
+    required
+    name="email"
+  />
+  <button type="submit" class="cta-button">{buttonText}</button>
+</form>
+<p class="gdpr-text">{gdprText}</p>
+<div id={`loading-indicator-${lang}`} class="loading-indicator" style="display: none;">{loadingText}</div>
+<div id={`form-message-${lang}`} class="form-message"></div>
+
+<script define:vars={{ lang, successText, alreadySubscribedText, errorText, connectionErrorText, invalidEmailText }}>
+  document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById(`subscribe-form-${lang}`);
+    if (form) {
+      const formMessage = document.getElementById(`form-message-${lang}`);
+      const loadingIndicator = document.getElementById(`loading-indicator-${lang}`);
+      
+      formMessage.style.opacity = "0";
+      formMessage.style.pointerEvents = "none";
+      
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        formMessage.textContent = "";
+        formMessage.className = "form-message";
+        formMessage.style.opacity = "0";
+        formMessage.style.pointerEvents = "none";
+        loadingIndicator.style.display = "block";
+        
+        const emailInput = form.querySelector('input[name="email"]');
+        const email = emailInput.value;
+        
+        if (!email || !email.includes("@") || !email.includes(".")) {
+          loadingIndicator.style.display = "none";
+          formMessage.textContent = invalidEmailText;
+          formMessage.classList.add("error", "visible");
+          formMessage.style.opacity = "1";
+          formMessage.style.pointerEvents = "auto";
+          return;
+        }
+        
+        const formData = new FormData(form);
+        const scriptURL = "https://script.google.com/macros/s/AKfycbwwOwTS8w1Bzt-VLVDUNHVIFOj6gtVrsu3cYk8WXiFGGgDtKaJABJEG-vQFyj-_MreI/exec";
+        
+        try {
+          const response = await fetch(scriptURL, {
+            method: "POST",
+            body: formData,
+          });
+          const result = await response.text();
+          loadingIndicator.style.display = "none";
+          formMessage.classList.add("visible");
+          formMessage.style.opacity = "1";
+          formMessage.style.pointerEvents = "auto";
+          
+          if (result.includes("úspěšně přijat") || result.toLowerCase().includes("success")) {
+            formMessage.textContent = successText;
+            formMessage.classList.add("success");
+            form.reset();
+          } else if (result.includes("již přihlášen") || result.toLowerCase().includes("already")) {
+            formMessage.textContent = alreadySubscribedText;
+            formMessage.classList.add("info");
+          } else {
+            formMessage.textContent = errorText;
+            formMessage.classList.add("error");
+          }
+        } catch (error) {
+          console.error("Chyba při odesílání:", error);
+          loadingIndicator.style.display = "none";
+          formMessage.classList.add("error", "visible");
+          formMessage.style.opacity = "1";
+          formMessage.style.pointerEvents = "auto";
+          formMessage.textContent = connectionErrorText;
+        }
+      });
+    }
+  });
+</script>

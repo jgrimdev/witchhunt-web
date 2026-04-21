@@ -1,0 +1,116 @@
+---
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+
+const isCzech = lang === 'cs';
+
+const menuItems = isCzech ? [
+  { label: 'O hře', href: '#about' },
+  { label: 'Pravidla', href: '#rules' },
+  { label: 'Videa', href: '#videos' }
+] : [
+  { label: 'About', href: '#about' },
+  { label: 'Rules', href: '#rules' },
+  { label: 'Videos', href: '#videos' }
+];
+
+const ctaText = isCzech ? 'Chci být u toho' : 'Sign up';
+---
+
+<nav class="sticky-nav">
+  <div class="nav-container">
+    <div class="nav-logo">
+      <a href="#">Witch Hunt</a>
+    </div>
+    <ul class="nav-links">
+      {menuItems.map(item => (
+        <li><a href={item.href}>{item.label}</a></li>
+      ))}
+    </ul>
+    <div class="nav-cta">
+      <a href="#newsletter" class="nav-button">{ctaText}</a>
+    </div>
+  </div>
+</nav>
+
+<style>
+  .sticky-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    background: rgba(26, 26, 26, 0.75);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+  }
+
+  .nav-container {
+    max-width: var(--container-width);
+    margin: 0 auto;
+    padding: 0.8rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .nav-logo a {
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--color-white);
+    text-decoration: none;
+    letter-spacing: 1px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-links a {
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: bold;
+    transition: color 0.3s ease;
+  }
+
+  .nav-links a:hover {
+    color: var(--color-primary);
+  }
+
+  .nav-button {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-highlight));
+    color: var(--color-background) !important;
+    padding: 0.5rem 1.2rem;
+    border-radius: var(--border-radius);
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.9rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: inline-block;
+  }
+
+  .nav-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(228, 125, 58, 0.4);
+  }
+
+  @media (max-width: 768px) {
+    .nav-links {
+      display: none; /* Hide links on mobile, keep just logo and CTA */
+    }
+    .nav-container {
+      padding: 0.8rem 1rem;
+    }
+  }
+</style>

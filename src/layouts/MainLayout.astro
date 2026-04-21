@@ -1,79 +1,98 @@
 ---
-import '../styles/global.css';
-import LanguagePicker from '../components/LanguagePicker.astro';
+import "../styles/global.css";
+import LanguagePicker from "../components/LanguagePicker.astro";
 const { title, description, lang } = Astro.props;
 ---
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang={lang}>
-<head>
-  <script is:inline>
-    (function (w, d, s, l, i) {
-      w[l] = w[l] || [];
-      w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
-      var f = d.getElementsByTagName(s)[0],
-        j = d.createElement(s),
-        dl = l != "dataLayer" ? "&l=" + l : "";
-      j.async = true;
-      j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
-      f.parentNode.insertBefore(j, f);
-    })(window, document, "script", "dataLayer", "GTM-59S4W694");
-  </script>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <head>
+    <script is:inline>
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l != "dataLayer" ? "&l=" + l : "";
+        j.async = true;
+        j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, "script", "dataLayer", "GTM-59S4W694");
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>{title}</title>
-  <meta name="description" content={description} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gabriela&family=Lato:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Gabriela&family=Lato:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
 
-  <link rel="icon" href="/img/logo_dark.png" type="image/x-icon" />
+    <link rel="icon" href="/img/logo_dark.png" type="image/x-icon" />
 
-  <style is:global>
-    /* Odpočet - efekty */
-    #countdown-timer span {
-      opacity: 0;
-      transition: opacity 0.5s ease-in-out;
-    }
-    #countdown-timer.loaded span {
-      opacity: 1;
-    }
+    <style is:global>
+      /* Odpočet - efekty */
+      #countdown-timer span {
+        opacity: 0;
+        transition: opacity 0.5s ease-in-out;
+      }
+      #countdown-timer.loaded span {
+        opacity: 1;
+      }
 
-    /* Odsazení pro patičku, aby texty nebyly nalepené na sobě */
-    .social-links {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 1rem;
-    }
-    
-    .social-links span {
-      color: #555;
-    }
-  </style>
-</head>
-<body>
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-59S4W694" height="0" width="0" style="display: none; visibility: hidden"></iframe></noscript>
+      /* Odsazení pro patičku, aby texty nebyly nalepené na sobě */
+      .social-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 1rem;
+      }
 
-  <slot />
+      .social-links span {
+        color: #555;
+      }
+    </style>
+  </head>
+  <body>
+    <noscript
+      ><iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-59S4W694"
+        height="0"
+        width="0"
+        style="display: none; visibility: hidden"></iframe></noscript
+    >
 
-  <footer>
-    <div class="container">
-      <div class="social-links">
-        <a href="https://www.instagram.com/bardmistr_games" target="_blank">Instagram</a>
-        <span>·</span>
-        <a href="https://www.facebook.com/bardmistrgames" target="_blank">Facebook</a>
-        <span>·</span>
-        <a href="https://www.tiktok.com/@bardmistr_games" target="_blank">TikTok</a>
-        <span>·</span>
-        <a href="https://www.youtube.com/@bardmistrgames" target="_blank">YouTube</a>
-        <span>·</span>
-        <LanguagePicker />
+    <slot />
+
+    <footer>
+      <div class="container">
+        <div class="social-links">
+          <a href="https://www.instagram.com/bardmistr_games" target="_blank"
+            >Instagram</a
+          >
+          <span>·</span>
+          <a href="https://www.facebook.com/bardmistrgames" target="_blank"
+            >Facebook</a
+          >
+          <span>·</span>
+          <a href="https://www.tiktok.com/@bardmistr_games" target="_blank"
+            >TikTok</a
+          >
+          <span>·</span>
+          <a href="https://www.youtube.com/@bardmistrgames" target="_blank"
+            >YouTube</a
+          >
+          <span>·</span>
+          <LanguagePicker />
+        </div>
+        <p>📩 bardmistrgames@gmail.com</p>
+        <p>© 2025 Bardmistr Games</p>
       </div>
-      <p>© 2025 Bardmistr Games – všichni vinni, všichni shoří.</p>
-    </div>
-  </footer>
-</body>
+    </footer>
+  </body>
 </html>
